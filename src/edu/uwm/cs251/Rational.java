@@ -37,7 +37,31 @@ public final class Rational implements Comparable<Rational> {
 	 * @return GCD of the two arguments
 	 */
 	public static long gcd(long a, long b) {
-		return 0; // TODO
+		if(a == Long.MIN_VALUE && b == Long.MIN_VALUE) {
+			return Long.MIN_VALUE;
+		}
+		
+		if(a == Long.MIN_VALUE) {
+			if(b == 0) return Long.MIN_VALUE;
+			return gcd(b, a % b);
+		}
+		
+		if (b == Long.MIN_VALUE) {
+		    if (a == 0) return Long.MIN_VALUE;
+		    return gcd(a % b, a);
+		}
+		
+		a = Math.abs(a);
+		b = Math.abs(b);
+		
+		while(b != 0) {
+			long remainder = a % b;
+			a = b;
+			b = remainder;
+		}
+		
+		return a;
+		
 	}
 
 	/**
@@ -58,6 +82,36 @@ public final class Rational implements Comparable<Rational> {
 	private Rational (long m, long n) {
 		// TODO: Error checks and canonicalization (n cannot be negative and m,n must be in lowest terms)
 		// Leave these last lines in place:
+		if (n == 0) {
+	        throw new ArithmeticException("Denominator cannot be zero");
+	    }
+
+	    if (n == Long.MIN_VALUE) {
+	        throw new ArithmeticException("Rational cannot be represented");
+	    }
+
+	    if (m == 0) {
+	        num = 0;
+	        den = 1;
+	        return;
+	    }
+
+	    // Find the greatest common divisor.
+	    long divisor = gcd(m, n);
+
+	    // Reduce the fraction.
+	    m /= divisor;
+	    n /= divisor;
+
+	    // Make the denominator positive.
+	    if (n < 0) {
+	        if (m == Long.MIN_VALUE) {
+	            throw new ArithmeticException("Rational cannot be represented");
+	        }
+
+	        m = -m;
+	        n = -n;
+	    }
 		num = Math.toIntExact(m); // will throw ArithmeticException if out of range
 		den = Math.toIntExact(n);
 	}
@@ -83,7 +137,24 @@ public final class Rational implements Comparable<Rational> {
 	 * @exception ArithmeticException if the rational number cannot be represented.
 	 */
 	public static Rational fromString(String s) {
-		return null;
+	    if (s == null) {
+	        throw new NullPointerException();
+	    }
+
+	    int slash = s.indexOf('/');
+
+	    if (slash < 0) {
+	        throw new IllegalArgumentException("Missing slash");
+	    }
+
+	    int numerator = Integer.parseInt(s.substring(0, slash));
+	    int denominator = Integer.parseInt(s.substring(slash + 1));
+
+	    if (denominator == 0) {
+	        throw new IllegalArgumentException("Denominator cannot be zero");
+	    }
+
+	    return new Rational(numerator, denominator);
 	}
 
 	/**
@@ -91,13 +162,23 @@ public final class Rational implements Comparable<Rational> {
 	 * @return the closest double approximation
 	 */
 	public double asDouble() {
-		return 0.0; // TODO
+		return (double) num / den; 
 	}
 
 	@Override
 	public boolean equals(Object x) {
 		// TODO
-		return false;
+		if (this == x) {
+            return true;
+        }
+
+        if (!(x instanceof Rational)) {
+            return false;
+        }
+
+        Rational r = (Rational) x;
+
+        return num == r.num && den == r.den;
 	}
 
 	@Override
@@ -107,7 +188,10 @@ public final class Rational implements Comparable<Rational> {
 
 	@Override
 	public int compareTo(Rational r) {
-		return 0; // TODO
+		long left = (long) num * r.den;
+        long right = (long) r.num * den;
+
+        return Long.compare(left, right); 
 	}
 
 	/**
@@ -118,21 +202,27 @@ public final class Rational implements Comparable<Rational> {
 	 * represented as m/n where both m and n are ints and n is positive.
 	 */
 	public Rational add(Rational r) {
-		return null; // TODO
+		 long newNum = (long) num * r.den + (long) r.num * den;
+	     long newDen = (long) den * r.den;
+
+	     return new Rational(newNum, newDen);
 	}
 	
 	/** TODO: Write this documentation comment */
 	public Rational neg() {
-		return null; // TODO
+		return new Rational(-(long) num, den); //
 	}
 	
 	/** TODO: Write this documentation comment */
 	public Rational mul(Rational r) {
-		return null; // TODO
+		long newNum = (long) num * r.num;
+        long newDen = (long) den * r.den;
+
+        return new Rational(newNum, newDen);
 	}
 	
 	/** TODO: Write this documentation comment */
 	public Rational inv() {
-		return null; // TODO
+		return new Rational(den, num); // TODO
 	}
 }
